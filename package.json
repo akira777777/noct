@@ -1,0 +1,22 @@
+{
+  "name": "noct",
+  "private": true,
+  "version": "0.1.0",
+  "packageManager": "pnpm@10.32.0",
+  "scripts": {
+    "dev": "concurrently -n api,bot,watcher,miniapp -c blue,green,magenta,cyan \"pnpm --filter @noct/backend dev:api\" \"pnpm --filter @noct/backend dev:bot\" \"pnpm --filter @noct/backend dev:watcher\" \"pnpm --filter @noct/miniapp dev\"",
+    "dev:api": "pnpm --filter @noct/backend dev:api",
+    "dev:bot": "pnpm --filter @noct/backend dev:bot",
+    "dev:watcher": "pnpm --filter @noct/backend dev:watcher",
+    "dev:miniapp": "pnpm --filter @noct/miniapp dev",
+    "build": "pnpm -r build",
+    "test": "pnpm --filter @noct/backend test",
+    "typecheck": "pnpm -r typecheck"
+  },
+  "devDependencies": {
+    "@types/node": "^24.6.0",
+    "concurrently": "^9.2.1",
+    "typescript": "^5.9.2",
+    "vitest": "^3.2.4"
+  }
+}

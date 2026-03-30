@@ -1,0 +1,9 @@
+node_modules
+dist
+.turbo
+.env
+.env.local
+.pnpm-store
+coverage
+apps/miniapp/.vite
+apps/miniapp/dist

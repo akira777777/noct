@@ -1,0 +1,148 @@
+:root {
+  font-family: "Segoe UI", "Helvetica Neue", sans-serif;
+  color: #f5f7fb;
+  background:
+    radial-gradient(circle at top left, rgba(43, 106, 255, 0.25), transparent 30%),
+    linear-gradient(160deg, #09111f 0%, #101b31 52%, #0f1320 100%);
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+}
+
+button,
+a,
+input,
+textarea {
+  font: inherit;
+}
+
+.shell {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 24px;
+}
+
+.hero {
+  margin-bottom: 24px;
+}
+
+.eyebrow {
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: #8fb4ff;
+}
+
+.lede {
+  max-width: 700px;
+  color: #d1d8ec;
+}
+
+.notice {
+  margin-top: 16px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: rgba(95, 147, 255, 0.16);
+  border: 1px solid rgba(143, 180, 255, 0.3);
+}
+
+.grid {
+  display: grid;
+  gap: 20px;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+}
+
+.panel {
+  background: rgba(9, 15, 30, 0.78);
+  border: 1px solid rgba(132, 160, 220, 0.22);
+  border-radius: 20px;
+  padding: 20px;
+  backdrop-filter: blur(14px);
+}
+
+.panel--wide {
+  grid-column: 1 / -1;
+}
+
+.product-list,
+.status-list {
+  display: grid;
+  gap: 12px;
+}
+
+.product-card,
+.status-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  border: 1px solid rgba(132, 160, 220, 0.22);
+  background: rgba(17, 26, 46, 0.9);
+  color: inherit;
+}
+
+.product-card--active {
+  border-color: #8fb4ff;
+  box-shadow: 0 0 0 1px rgba(143, 180, 255, 0.3);
+}
+
+.product-detail,
+.payment-card {
+  margin-top: 18px;
+  padding: 18px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.inline-controls,
+.actions {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-top: 16px;
+}
+
+button,
+.button-link {
+  padding: 12px 16px;
+  border-radius: 12px;
+  border: none;
+  background: linear-gradient(135deg, #71a4ff 0%, #3e78ff 100%);
+  color: #09111f;
+  font-weight: 700;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+input,
+textarea {
+  width: 100%;
+  border-radius: 12px;
+  border: 1px solid rgba(132, 160, 220, 0.2);
+  background: rgba(12, 18, 32, 0.95);
+  color: inherit;
+  padding: 10px 12px;
+}
+
+textarea {
+  min-height: 120px;
+  resize: vertical;
+}
+
+code {
+  display: block;
+  padding: 12px;
+  border-radius: 12px;
+  background: rgba(12, 18, 32, 0.95);
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 640px) {
+  .shell {
+    padding: 16px;
+  }
+}

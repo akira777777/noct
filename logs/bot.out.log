@@ -1,0 +1,5 @@
+
+> @noct/backend@0.1.0 dev:bot C:\Users\fear7\Desktop\noct\apps\backend
+> tsx watch src/bot.ts
+
+[dotenv@17.3.1] injecting env (20) from ..\..\.env -- tip: ⚙️  load multiple .env files with { path: ['.env.local', '.env'] }
