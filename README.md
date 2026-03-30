@@ -109,7 +109,12 @@ Set the Vercel project root to this repository root and configure:
 
 ### Neon database
 
-Use a Neon pooled connection string for `DATABASE_URL`, for example with `sslmode=require`.
+Use Neon URLs in this split:
+
+- `DATABASE_URL`: pooled runtime connection string
+- `DIRECT_URL`: direct connection string for Prisma migrations and other non-pooled CLI operations
+
+For Neon this usually means the app/runtime goes through the pooled host, while Prisma migrate/seed uses the direct host.
 
 Run once against Neon before starting the runtime:
 
@@ -125,6 +130,12 @@ Build a single container image:
 
 ```bash
 docker build -f Dockerfile.backend -t noct-backend .
+```
+
+Or run the split runtime locally/in any Docker-capable host with:
+
+```bash
+docker compose -f compose.runtime.yml up --build
 ```
 
 Run three separate services from the same image:

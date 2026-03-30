@@ -1,0 +1,67 @@
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+    command: pnpm --filter @noct/backend start:api
+    ports:
+      - "3010:3010"
+    environment:
+      NODE_ENV: production
+      API_HOST: 0.0.0.0
+      API_PORT: 3010
+      DATABASE_URL: ${DATABASE_URL:?Set DATABASE_URL to your Neon pooled connection string}
+      DIRECT_URL: ${DIRECT_URL:-}
+      SERVICE_SHARED_SECRET: ${SERVICE_SHARED_SECRET:?Set SERVICE_SHARED_SECRET}
+      INTERNAL_API_KEY: ${INTERNAL_API_KEY:-change-me}
+      TELEGRAM_MINI_APP_URL: ${TELEGRAM_MINI_APP_URL:?Set TELEGRAM_MINI_APP_URL}
+      TELEGRAM_BOT_USERNAME: ${TELEGRAM_BOT_USERNAME:?Set TELEGRAM_BOT_USERNAME}
+      ADMIN_CHAT_IDS: ${ADMIN_CHAT_IDS:-}
+      TRONGRID_API_URL: ${TRONGRID_API_URL:-https://api.trongrid.io}
+      TRON_USDT_CONTRACT: ${TRON_USDT_CONTRACT:-TXLAQ63Xg1NAzckPwKHvzw7CSEmLMEqcdj}
+      TRON_DEPOSIT_ADDRESS_POOL: ${TRON_DEPOSIT_ADDRESS_POOL:-}
+      TRON_SHARED_STAGING_ADDRESS: ${TRON_SHARED_STAGING_ADDRESS:-}
+      ORDER_TTL_MINUTES: ${ORDER_TTL_MINUTES:-30}
+      PAYMENT_CONFIRMATIONS_REQUIRED: ${PAYMENT_CONFIRMATIONS_REQUIRED:-3}
+      TRON_WATCHER_POLL_MS: ${TRON_WATCHER_POLL_MS:-15000}
+      ALLOW_DEV_AUTH: "false"
+
+  bot:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+    command: pnpm --filter @noct/backend start:bot
+    depends_on:
+      - api
+    environment:
+      NODE_ENV: production
+      INTERNAL_API_BASE_URL: http://api:3010
+      DATABASE_URL: ${DATABASE_URL:?Set DATABASE_URL to your Neon pooled connection string}
+      DIRECT_URL: ${DIRECT_URL:-}
+      SERVICE_SHARED_SECRET: ${SERVICE_SHARED_SECRET:?Set SERVICE_SHARED_SECRET}
+      INTERNAL_API_KEY: ${INTERNAL_API_KEY:-change-me}
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:?Set TELEGRAM_BOT_TOKEN}
+      TELEGRAM_MINI_APP_URL: ${TELEGRAM_MINI_APP_URL:?Set TELEGRAM_MINI_APP_URL}
+      TELEGRAM_BOT_USERNAME: ${TELEGRAM_BOT_USERNAME:?Set TELEGRAM_BOT_USERNAME}
+      ADMIN_CHAT_IDS: ${ADMIN_CHAT_IDS:-}
+      ALLOW_DEV_AUTH: "false"
+
+  watcher:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+    command: pnpm --filter @noct/backend start:watcher
+    depends_on:
+      - api
+    environment:
+      NODE_ENV: production
+      INTERNAL_API_BASE_URL: http://api:3010
+      DATABASE_URL: ${DATABASE_URL:?Set DATABASE_URL to your Neon pooled connection string}
+      DIRECT_URL: ${DIRECT_URL:-}
+      SERVICE_SHARED_SECRET: ${SERVICE_SHARED_SECRET:?Set SERVICE_SHARED_SECRET}
+      INTERNAL_API_KEY: ${INTERNAL_API_KEY:-change-me}
+      TRONGRID_API_URL: ${TRONGRID_API_URL:-https://api.trongrid.io}
+      TRON_USDT_CONTRACT: ${TRON_USDT_CONTRACT:-TXLAQ63Xg1NAzckPwKHvzw7CSEmLMEqcdj}
+      TRON_WATCHER_POLL_MS: ${TRON_WATCHER_POLL_MS:-15000}
+      PAYMENT_CONFIRMATIONS_REQUIRED: ${PAYMENT_CONFIRMATIONS_REQUIRED:-3}
+      ALLOW_DEV_AUTH: "false"
