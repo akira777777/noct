@@ -108,7 +108,7 @@ model Order {
   amountUsd        Decimal              @db.Decimal(18, 2)
   network          String
   token            String
-  depositAddressId String?
+  depositAddressId String?               @unique
   expiresAt        DateTime
   paymentException PaymentExceptionReason @default(none)
   paymentReviewStatus PaymentReviewStatus @default(not_required)

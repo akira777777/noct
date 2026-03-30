@@ -84,6 +84,16 @@ textarea {
   color: inherit;
 }
 
+.admin-thread {
+  align-items: flex-start;
+}
+
+.reply-box {
+  display: grid;
+  gap: 10px;
+  width: min(420px, 100%);
+}
+
 .product-card--active {
   border-color: #8fb4ff;
   box-shadow: 0 0 0 1px rgba(143, 180, 255, 0.3);

@@ -44,9 +44,36 @@ export const api = {
       method: "POST",
       body: JSON.stringify({ orderId })
     }),
+  sendSupportMessage: (threadId: string, text: string) =>
+    request<{ thread: SupportThread }>(`/api/support/threads/${threadId}/messages`, {
+      method: "POST",
+      body: JSON.stringify({ text })
+    }),
   createSuggestion: (body: { text: string; attachments: string[] }) =>
     request<{ suggestion: Suggestion }>("/api/suggestions", {
       method: "POST",
       body: JSON.stringify(body)
-    })
+    }),
+  listAdminOrders: () =>
+    request<{ items: Order[]; reviews: Array<{ orderId: string; reason: string; status: string; note: string | null }> }>("/api/admin/orders"),
+  listAdminPaymentReviews: () =>
+    request<{ items: Array<{ orderId: string; reason: string; status: string; note: string | null }> }>("/api/admin/payment-reviews"),
+  reviewPayment: (orderId: string, body: { status: "approved" | "rejected"; note?: string }) =>
+    request<{ order: Order }>(`/api/admin/payment-reviews/${orderId}`, {
+      method: "PATCH",
+      body: JSON.stringify(body)
+    }),
+  listAdminSupportThreads: () =>
+    request<{ items: SupportThread[] }>("/api/admin/support/threads"),
+  replyToSupportThread: (threadId: string, text: string) =>
+    request<{ thread: SupportThread }>(`/api/admin/support/threads/${threadId}/reply`, {
+      method: "POST",
+      body: JSON.stringify({ text })
+    }),
+  listAdminSuggestions: () =>
+    request<{ items: Suggestion[] }>("/api/admin/suggestions"),
+  listAdminAuditLogs: () =>
+    request<{ items: Array<{ id: string; actor: string; action: string; targetId: string; createdAt: string }> }>("/api/admin/audit-logs"),
+  listDepositAddresses: () =>
+    request<{ items: Array<{ id: string; address: string; state: string; assignedOrderId: string | null }> }>("/api/admin/deposit-addresses")
 };

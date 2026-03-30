@@ -17,12 +17,26 @@ const createObservation = (overrides: Partial<Parameters<typeof applyPaymentObse
 });
 
 describe("applyPaymentObservation", () => {
-  it("marks order paid after enough confirmed amount", () => {
+  it("marks order paid after enough confirmed amount", async () => {
     const store = createInMemoryStore();
-    const product = store.listProducts()[0];
-    const order = createOrderDraft(store, { telegramUserId: "1", username: null, firstName: null, lastName: null }, { productId: product.id, quantity: 1 });
+    await store.syncProducts([
+      {
+        id: "prod_test",
+        slug: "prod-test",
+        title: "Prod Test",
+        description: "Test",
+        priceUsd: 149,
+        isActive: true,
+        inventoryMode: "unlimited",
+        stockAvailable: null,
+        tags: []
+      }
+    ]);
+    await store.syncDepositAddresses(["TTESTADDRESS"]);
+    const product = (await store.listProducts())[0];
+    const order = await createOrderDraft(store, { telegramUserId: "1", username: null, firstName: null, lastName: null }, { productId: product.id, quantity: 1 });
 
-    const result = applyPaymentObservation(
+    const result = await applyPaymentObservation(
       store,
       order.id,
       createObservation({
@@ -37,12 +51,26 @@ describe("applyPaymentObservation", () => {
     expect(result.notificationCreated).toBe(true);
   });
 
-  it("keeps underpaid order pending review", () => {
+  it("keeps underpaid order pending review", async () => {
     const store = createInMemoryStore();
-    const product = store.listProducts()[0];
-    const order = createOrderDraft(store, { telegramUserId: "1", username: null, firstName: null, lastName: null }, { productId: product.id, quantity: 1 });
+    await store.syncProducts([
+      {
+        id: "prod_test",
+        slug: "prod-test",
+        title: "Prod Test",
+        description: "Test",
+        priceUsd: 149,
+        isActive: true,
+        inventoryMode: "unlimited",
+        stockAvailable: null,
+        tags: []
+      }
+    ]);
+    await store.syncDepositAddresses(["TTESTADDRESS"]);
+    const product = (await store.listProducts())[0];
+    const order = await createOrderDraft(store, { telegramUserId: "1", username: null, firstName: null, lastName: null }, { productId: product.id, quantity: 1 });
 
-    const result = applyPaymentObservation(
+    const result = await applyPaymentObservation(
       store,
       order.id,
       createObservation({
@@ -54,23 +82,38 @@ describe("applyPaymentObservation", () => {
 
     expect(result.order.status).toBe("payment_seen");
     expect(result.order.paymentException).toBe("underpaid");
+    expect(result.order.paymentReviewStatus).toBe("pending");
   });
 
-  it("ignores duplicated transaction ids", () => {
+  it("flags duplicated transaction ids for review", async () => {
     const store = createInMemoryStore();
-    const product = store.listProducts()[0];
-    const order = createOrderDraft(store, { telegramUserId: "1", username: null, firstName: null, lastName: null }, { productId: product.id, quantity: 1 });
+    await store.syncProducts([
+      {
+        id: "prod_test",
+        slug: "prod-test",
+        title: "Prod Test",
+        description: "Test",
+        priceUsd: 149,
+        isActive: true,
+        inventoryMode: "unlimited",
+        stockAvailable: null,
+        tags: []
+      }
+    ]);
+    await store.syncDepositAddresses(["TTESTADDRESS"]);
+    const product = (await store.listProducts())[0];
+    const order = await createOrderDraft(store, { telegramUserId: "1", username: null, firstName: null, lastName: null }, { productId: product.id, quantity: 1 });
     const observation = createObservation({
       orderId: order.id,
       to: order.depositAddress,
       amount: order.amountUsd
     });
 
-    const first = applyPaymentObservation(store, order.id, observation);
-    const second = applyPaymentObservation(store, order.id, observation);
+    const first = await applyPaymentObservation(store, order.id, observation);
+    const second = await applyPaymentObservation(store, order.id, observation);
 
     expect(first.observationStored).toBe(true);
     expect(second.observationStored).toBe(false);
-    expect(store.listPaymentObservations(order.id)).toHaveLength(1);
+    expect(second.order.paymentException).toBe("duplicate");
   });
 });

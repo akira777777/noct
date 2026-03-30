@@ -169,8 +169,9 @@ export const createInMemoryStore = (): BackendStore => {
         const existing = Array.from(depositAddresses.values()).find((item) => item.address === address);
         if (!existing) {
           const timestamp = nowIso();
-          depositAddresses.set(randomUUID(), {
-            id: randomUUID(),
+          const id = randomUUID();
+          depositAddresses.set(id, {
+            id,
             address,
             state: "available",
             assignedOrderId: null,

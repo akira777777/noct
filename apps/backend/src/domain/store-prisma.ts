@@ -521,7 +521,7 @@ export const createPrismaStore = (prisma: PrismaClient): BackendStore => ({
     }
   },
   openSupportThread: async (userTelegramId, orderId) => {
-    const user = await prisma.user.findUniqueOrThrow({ where: { telegramUserId } });
+    const user = await prisma.user.findUniqueOrThrow({ where: { telegramUserId: userTelegramId } });
     const existing = await prisma.supportThread.findFirst({
       where: {
         userId: user.id,

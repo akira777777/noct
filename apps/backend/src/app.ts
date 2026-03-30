@@ -1,5 +1,6 @@
 import Fastify from "fastify";
 import cors from "@fastify/cors";
+import rateLimit from "@fastify/rate-limit";
 import { getStore } from "./domain/store.js";
 import { env } from "./config.js";
 import { catalogRoutes } from "./modules/catalog/routes.js";
@@ -60,6 +61,11 @@ export const buildApp = async () => {
   await app.store.syncDepositAddresses(env.tronDepositAddressPool);
   await app.register(cors, {
     origin: true
+  });
+  await app.register(rateLimit, {
+    max: 120,
+    timeWindow: "1 minute",
+    skipOnError: true
   });
 
   app.get("/health", async () => ({
