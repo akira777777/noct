@@ -88,3 +88,60 @@ pnpm typecheck
 pnpm build
 pnpm test
 ```
+
+## Deploy: Vercel frontend + Neon + external workers
+
+### Target topology
+
+- Vercel serves only the Mini App/admin frontend from the repo root using [`vercel.json`](./vercel.json).
+- Neon provides the shared PostgreSQL database via `DATABASE_URL`.
+- External compute runs the Fastify API, Telegram bot worker, and TRON watcher worker using the same backend image from [`Dockerfile.backend`](./Dockerfile.backend).
+
+### Vercel project
+
+Set the Vercel project root to this repository root and configure:
+
+- `VITE_API_BASE_URL=https://api.your-domain.tld`
+- `VITE_BOT_USERNAME=your_bot_username`
+- `VITE_DEV_TELEGRAM_USER_ID` only for preview/dev environments
+
+`vercel.json` builds only `@noct/miniapp` and rewrites all routes to `index.html`, which is suitable for the current single-page Mini App.
+
+### Neon database
+
+Use a Neon pooled connection string for `DATABASE_URL`, for example with `sslmode=require`.
+
+Run once against Neon before starting the runtime:
+
+```bash
+pnpm --filter @noct/backend prisma:generate
+pnpm --filter @noct/backend db:migrate
+pnpm --filter @noct/backend db:seed
+```
+
+### External API and workers
+
+Build a single container image:
+
+```bash
+docker build -f Dockerfile.backend -t noct-backend .
+```
+
+Run three separate services from the same image:
+
+- API: `pnpm --filter @noct/backend start:api`
+- Bot worker: `pnpm --filter @noct/backend start:bot`
+- Watcher worker: `pnpm --filter @noct/backend start:watcher`
+
+Required shared runtime variables for API, bot, and watcher:
+
+- `DATABASE_URL` pointing to Neon
+- `SERVICE_SHARED_SECRET`
+- `INTERNAL_API_BASE_URL=https://api.your-domain.tld` for bot and watcher when they run outside the API host
+- `TELEGRAM_BOT_TOKEN`
+- `TELEGRAM_MINI_APP_URL=https://your-vercel-project.vercel.app`
+- `TELEGRAM_BOT_USERNAME`
+- `ADMIN_CHAT_IDS`
+- `TRON_DEPOSIT_ADDRESS_POOL` or staging-only `TRON_SHARED_STAGING_ADDRESS`
+
+The API can keep `INTERNAL_API_BASE_URL` empty when it runs standalone on its own host; bot and watcher should set it explicitly in split deployments so all service-to-service traffic targets the API origin instead of `localhost`.

@@ -21,7 +21,7 @@ const createHeaders = () => ({
   ...createServiceHeaders("watcher")
 });
 
-const apiUrl = (path: string) => `http://${env.API_HOST === "0.0.0.0" ? "127.0.0.1" : env.API_HOST}:${env.API_PORT}${path}`;
+const apiUrl = (path: string) => `${env.internalApiBaseUrl}${path}`;
 
 const fetchJson = async <T>(path: string, init?: RequestInit) => {
   const response = await fetch(apiUrl(path), init);

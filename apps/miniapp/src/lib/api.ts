@@ -1,7 +1,8 @@
 import type { Order, Product, Suggestion, SupportThread, TelegramUser } from "@noct/contracts";
 import { getTelegramInitData } from "./telegram";
 
-const baseUrl = import.meta.env.VITE_API_BASE_URL ?? "http://localhost:3000";
+const configuredBaseUrl = (import.meta.env.VITE_API_BASE_URL ?? "").trim();
+const baseUrl = configuredBaseUrl.replace(/\/+$/, "");
 const devTelegramUserId = import.meta.env.VITE_DEV_TELEGRAM_USER_ID ?? "";
 
 const createHeaders = () => {

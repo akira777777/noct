@@ -12,6 +12,7 @@ const envSchema = z.object({
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
   API_HOST: z.string().default("0.0.0.0"),
   API_PORT: z.coerce.number().int().positive().default(3000),
+  INTERNAL_API_BASE_URL: z.string().default(""),
   ALLOW_DEV_AUTH: z
     .union([z.boolean(), z.string()])
     .default("true")
@@ -36,6 +37,10 @@ const parsed = envSchema.parse(process.env);
 
 export const env = {
   ...parsed,
+  internalApiBaseUrl:
+    parsed.INTERNAL_API_BASE_URL.trim().length > 0
+      ? parsed.INTERNAL_API_BASE_URL.trim().replace(/\/+$/, "")
+      : `http://${parsed.API_HOST === "0.0.0.0" ? "127.0.0.1" : parsed.API_HOST}:${parsed.API_PORT}`,
   adminChatIds: parsed.ADMIN_CHAT_IDS.split(",").map((item) => item.trim()).filter(Boolean),
   tronDepositAddressPool: parsed.TRON_DEPOSIT_ADDRESS_POOL.split(",")
     .map((item) => item.trim())
